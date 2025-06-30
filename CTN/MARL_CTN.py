@@ -46,7 +46,7 @@ def plot_result(steps_history, loss_history):
     plt.tight_layout()
 
     # 儲存圖片
-    save_path = TL.get_log_filename(base="training_results_", extension=".png", dir_pos="./result_figure")
+    save_path = TL.get_log_filename(base="training_results_", extension=".png", dir_pos="./CTN/result_figure")
     plt.savefig(save_path, dpi=300)
     print(f"Training results saved as {save_path}")
 
@@ -60,7 +60,7 @@ if __name__ == "__main__":
     print(f"Using {device} device")
 
     # 讀取 YAML 配置檔
-    with open("Hyperparameter.yaml", "r", encoding="utf-8") as file:
+    with open("CTN\\Hyperparameter.yaml", "r", encoding="utf-8") as file:
         config = yaml.safe_load(file)
 
     # 讀取超參數
@@ -162,19 +162,9 @@ if __name__ == "__main__":
             
             action1 = actions[action1_index]
             action2 = actions[action2_index]
-
-            # if step % 20 == 0:
-            #     print(f"========== step {step} ===========")
-            #     print(f'action1: {action1}, action2: {action2}')
-            #     print(f'state1:{agent1.state}, state2:{agent2.state}')
             
             # 執行兩 Agent 的動作，更新環境，回傳新的 state, reward, done, fail
             next_state, reward, done, fail = Maze.take_action(action1, action2)
-
-            # if step % 20 == 0:
-            #     print(f'state1:{next_state[0]}, state2:{next_state[1]}')
-            #     print(f'reward: {total_reward_episode}')
-            #     print(f'fail: {fail}\n')
 
             # reward 為 [reward1, reward2]，取平均計算該步 reward
             total_reward_episode += (reward[0] + reward[1]) / 2.0
@@ -234,9 +224,8 @@ if __name__ == "__main__":
         next_state, reward, done, fail = Maze.take_action(action1, action2)
         agent1.state = next_state[0]
         agent2.state = next_state[1]
-        log_line = f"Episode {step+1}---> Agent1 :{action1}, Agent2:{action2}"
+        log_line = f"Episode {step+1}---> Agent1 :{action1}, Agent2:{action2}\n"
         TL.file_write(log_file, log_line)
-        # Maze.render()
     
         if done:
             log_line = f"Arrive !!\n"

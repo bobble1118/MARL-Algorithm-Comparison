@@ -39,8 +39,6 @@ class MazeEnv:
         self.goal_zone = (5, 5, 2, 2)
 
         self.step = 0 # robot step times
-        self.folder_path = "action_figure"
-        self.render_folder() # create render picture folder
         
     def reset(self):
         """
@@ -176,16 +174,6 @@ class MazeEnv:
         final_reward = reward + penalty
         
         return [final_reward, final_reward], False
-    
-
-    def render_folder(self):
-        if not os.path.exists(self.folder_path):
-            os.makedirs(self.folder_path)
-        # Create a new folder (directory)
-        self.folder_path = TL.get_log_filename(base="", extension="", dir_pos=self.folder_path)
-        # Create the folder only if it doesn't already exist
-        if not os.path.exists(self.folder_path):
-            os.makedirs(self.folder_path)
 
     def render(self):
         """
@@ -239,10 +227,6 @@ class MazeEnv:
                 [self.object_end1[1], self.object_end2[1]], 'r-', linewidth=4, zorder=1)
         ax.set_title("Environment")
         
-
-        save_path = self.folder_path + f"/Environment_{self.step}.png"
-        plt.savefig(save_path, dpi = 300)
-        self.step += 1
         plt.show()
 
 

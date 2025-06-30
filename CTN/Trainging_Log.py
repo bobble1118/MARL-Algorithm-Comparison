@@ -1,11 +1,13 @@
 import os
 import datetime
 
-def get_log_filename(base="log_", extension=".txt", dir_pos="./log"):
+def get_log_filename(base="log_", extension=".txt", dir_pos="./CTN/log"):
     """
     按照時間戳附加檔案名稱。
     """ 
-    # dir_pos = "./log/" 
+    # 確保 log 目錄存在
+    if not os.path.exists(dir_pos):
+        os.makedirs(dir_pos)
 
     # 取得當前時間
     timestamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
@@ -16,12 +18,10 @@ def get_log_filename(base="log_", extension=".txt", dir_pos="./log"):
     return filename
 
 def file_write(log_file, content = ''):
-    # 切換到指定目錄
-    os.chdir("./log")
     log_file.write(content)
     log_file.flush()  # 寫入檔案
     print(content.strip())
-    os.chdir("..")
+
 
 if __name__ == '__main__':
     # 產生 log 檔名
