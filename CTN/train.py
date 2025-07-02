@@ -1,6 +1,6 @@
 import torch
 import matplotlib.pyplot as plt
-import Environment_MARL as env
+import Maze as env
 import Agent
 import Trainging_Log as TL
 import yaml
