@@ -61,7 +61,6 @@ class PrioritizedReplayBuffer:
         self.tree = SumTree(capacity)
         self.capacity = capacity
         
-
     def push(self, transition, td_error=None):
         priority = (abs(td_error) + self.epsilon) ** self.alpha if td_error is not None else 1.0
         self.tree.add(priority, transition)
@@ -85,7 +84,6 @@ class PrioritizedReplayBuffer:
         weights = (self.capacity * sampling_probabilities) ** (-self.beta)
         weights /= weights.max()
         self.beta = min(1.0, self.beta + self.beta_increment)
-
         
         if return_indices:
             return batch, weights, indices

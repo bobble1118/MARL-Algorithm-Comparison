@@ -101,8 +101,7 @@ class DDQNAgent:
         td_error = expected_q_value - q_value
         return td_error.item()  # 若你要回傳單一 float 數值
 
-    
-
+  
     def train(self):
         # 當記憶體中的經驗不足時，不進行訓練 DDQN
         if len(self.replay_buffer) < ((self.buffer_capacity) / 2):
@@ -118,6 +117,7 @@ class DDQNAgent:
         next_states = torch.FloatTensor(next_states).to(self.device)
         dones = torch.FloatTensor(dones).to(self.device)
         fails = torch.FloatTensor(fails).to(self.device)
+
         weight = torch.FloatTensor(weight).to(self.device)
 
         # CTN 更新：
