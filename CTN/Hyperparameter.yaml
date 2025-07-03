@@ -1,5 +1,5 @@
 num_episodes: 10 # 總訓練回合數
-max_steps: 300 # 每回合最多執行步數
+max_steps: 100 # 每回合最多執行步數
 epsilon_decay: 0.998 # 探索機率指數衰減值
 learning_rate: 0.0001 # 學習率
 gamma: 0.999 # 折扣率

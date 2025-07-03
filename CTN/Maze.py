@@ -1,9 +1,6 @@
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches
 import math
-import Trainging_Log as TL
-import os
-
 
 class MazeEnv:
     def __init__(self, agent1_start=[0.5, 0.5], agent2_start=[1.5, 0.5]):

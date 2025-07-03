@@ -153,7 +153,6 @@ if __name__ == "__main__":
         total_reward_episode = 0
         episode_loss_sum = 0
         steps_in_episode = 0
-        prev_reward = [-0.1, -0.1]
 
         for step in range(max_steps):
             # 各 Agent 根據自己的狀態選擇動作 (epsilon-greedy)

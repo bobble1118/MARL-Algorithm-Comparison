@@ -53,7 +53,7 @@ class SumTree:
         return self.tree[0]  # root 節點
 
 class PrioritizedReplayBuffer:
-    def __init__(self, capacity, alpha=0.6, beta=0.4, beta_increment=0.001):
+    def __init__(self, capacity=80000, alpha=0.6, beta=0.4, beta_increment=0.001):
         self.alpha = alpha
         self.beta = beta
         self.beta_increment = beta_increment
@@ -62,9 +62,8 @@ class PrioritizedReplayBuffer:
         self.capacity = capacity
         
 
-    def push(self, state, action, reward, next_state, done, fail, td_error=None):
+    def push(self, transition, td_error=None):
         priority = (abs(td_error) + self.epsilon) ** self.alpha if td_error is not None else 1.0
-        transition = (state, action, reward, next_state, done, fail)
         self.tree.add(priority, transition)
 
     def sample(self, batch_size, return_indices=False):
@@ -87,11 +86,11 @@ class PrioritizedReplayBuffer:
         weights /= weights.max()
         self.beta = min(1.0, self.beta + self.beta_increment)
 
-        states, actions, rewards, next_states, dones, fails = map(np.array, zip(*batch))
+        
         if return_indices:
-            return states, actions, rewards, next_states, dones, fails, weights, indices
+            return batch, weights, indices
         else:
-            return states, actions, rewards, next_states, dones, fails, weights
+            return batch, weights
 
     def update_priorities(self, indices, td_errors):
         for idx, td_error in zip(indices, td_errors):
