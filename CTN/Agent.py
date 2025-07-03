@@ -2,6 +2,7 @@ import torch
 import torch.nn as nn
 import torch.optim as optim
 import random
+import numpy as np
 import Network as Net
 import ExperiencesReplay as Exp
 import CTNetwork as ctn
@@ -13,13 +14,13 @@ class DDQNAgent:
                 update_target_every = 10, buffer_capacity=100000, batch_size=64, device='cuda',
                 ADF_weight=0.5, lambda_h=0.9, lambda_l=0.1, clip_value = 1.0):
         
-       # Agent Information
-        self.state = state
+        # Agent Information
+        self.state = np.array(state)
         self.actions = actions
+        self.state_size = self.state.shape[0]
+        self.action_size = len(actions)
 
         # Hyperparameters   
-        self.state_size = len(state)
-        self.action_size = len(actions)
         self.learning_rate = learning_rate
         self.gamma = gamma
         self.batch_size = batch_size
@@ -56,21 +57,25 @@ class DDQNAgent:
         self.target_network.load_state_dict(self.online_network.state_dict())
 
     def choose_action(self, state):
-        # 依照 epsilon-greedy 策略選擇動作
-        if random.random() < self.epsilon:
-            return random.randrange(self.action_size)
-        else:
-            state_tensor = torch.FloatTensor(state).unsqueeze(0).to(self.device)  # shape: [1, self.state_size]
-            with torch.no_grad():
-                # 取得 Q_values, C_values
-                q_values = self.online_network(state_tensor)
-                c_values = self.ctn_net.evaluate_C(state_tensor).view(-1,4)
-                adf_values = ADF.action_decision_fun(q_values, c_values, self.ADF_weight)
-            return adf_values.argmax(dim = 1).item()
+        state = np.array(state)  
+        assert len(state.shape) == 1, "Observation must be 1D array"
         
-    def store_transition(self, state, action, reward, next_state, done, fail):
+        if random.random() < self.epsilon:
+            return random.choice(self.actions)
+        else:
+            state_tensor = torch.FloatTensor(state).unsqueeze(0).to(self.device)  # shape: [1, state_size]
+            with torch.no_grad():
+                q_values = self.online_network(state_tensor)
+                c_values = self.ctn_net.evaluate_C(state_tensor).view(-1, self.action_size)
+                adf_values = ADF.action_decision_fun(q_values, c_values, self.ADF_weight)
+            return adf_values.argmax(dim=1).item()
+        
+    def store_transition(self, state, action, reward, next_state, done, fail = False):
+        state = np.array(state)
+        next_state = np.array(next_state)
         td_error = self.TD_error(state, action, reward, next_state, done)
-        self.replay_buffer.push(state, action, reward, next_state, done, fail, td_error)
+        transition = (state, action, reward, next_state, done, fail)
+        self.replay_buffer.push(transition, td_error)
 
     def TD_error(self, state, action, reward, next_state, done):
         # 將輸入轉成 tensor
@@ -96,13 +101,14 @@ class DDQNAgent:
         td_error = expected_q_value - q_value
         return td_error.item()  # 若你要回傳單一 float 數值
 
-    
-
-    def train(self, episode):
+  
+    def train(self):
         # 當記憶體中的經驗不足時，不進行訓練 DDQN
         if len(self.replay_buffer) < ((self.buffer_capacity) / 2):
             return 
-        states, actions, rewards, next_states, dones, fail, weight, indices = self.replay_buffer.sample(self.batch_size, return_indices=True)
+        
+        batch, weight, indices = self.replay_buffer.sample(self.batch_size, return_indices=True)
+        states, actions, rewards, next_states, dones, fails = map(np.array, zip(*batch))
         
         # 將 numpy 陣列轉換成 tensor
         states = torch.FloatTensor(states).to(self.device)
@@ -110,7 +116,8 @@ class DDQNAgent:
         rewards = torch.FloatTensor(rewards).to(self.device)
         next_states = torch.FloatTensor(next_states).to(self.device)
         dones = torch.FloatTensor(dones).to(self.device)
-        fails = torch.FloatTensor(fail).to(self.device)
+        fails = torch.FloatTensor(fails).to(self.device)
+
         weight = torch.FloatTensor(weight).to(self.device)
 
         # CTN 更新：
