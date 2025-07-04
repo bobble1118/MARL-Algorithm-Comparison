@@ -22,7 +22,7 @@ class MazeEnv:
         self.object_end2 = self.agent2_pos.copy()
         
         # 定義 Agent 可採取的動作
-        self.actions = ['forward', 'backward', 'left', 'right']
+        self.actions = [0,1,2,3] #0:'forward', 1:'backward', 2:'left', 3:'right'
         self.action_size = len(self.actions)
         
         # 加入牆壁 (以 (x, y, w, h) 表示，x,y 為左下角)
@@ -102,13 +102,13 @@ class MazeEnv:
         new_agent2 = self.agent2_pos.copy()
         
         def update_pos(pos, action):
-            if action == 'forward':
+            if action == 0:
                 pos[1] += 1
-            elif action == 'backward':
+            elif action == 1:
                 pos[1] -= 1
-            elif action == 'left':
+            elif action == 2:
                 pos[0] -= 1
-            elif action == 'right':
+            elif action == 3:
                 pos[0] += 1
             return pos
         
@@ -230,6 +230,8 @@ class MazeEnv:
 
 # 測試環境 (使用範例)
 if __name__ == "__main__":
+    import os
+    os.environ['KMP_DUPLICATE_LIB_OK']='True'
     import Agent
     Maze = MazeEnv()
     done = False

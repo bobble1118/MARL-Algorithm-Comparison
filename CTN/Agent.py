@@ -57,9 +57,6 @@ class DDQNAgent:
         self.target_network.load_state_dict(self.online_network.state_dict())
 
     def choose_action(self, state):
-        state = np.array(state)  
-        assert len(state.shape) == 1, "Observation must be 1D array"
-        
         if random.random() < self.epsilon:
             return random.choice(self.actions)
         else:
