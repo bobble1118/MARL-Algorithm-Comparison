@@ -57,9 +57,6 @@ class DDQNAgent:
         self.target_network.load_state_dict(self.online_network.state_dict())
 
     def choose_action(self, state):
-        state = np.array(state)  
-        assert len(state.shape) == 1, "Observation must be 1D array"
-        
         if random.random() < self.epsilon:
             return random.choice(self.actions)
         else:
@@ -99,9 +96,8 @@ class DDQNAgent:
             expected_q_value = reward + self.gamma * next_q_value * (1 - done)
 
         td_error = expected_q_value - q_value
-        return td_error.item()  # 若你要回傳單一 float 數值
-
-  
+        return td_error.item()  
+      
     def train(self):
         # 當記憶體中的經驗不足時，不進行訓練 DDQN
         if len(self.replay_buffer) < ((self.buffer_capacity) / 2):

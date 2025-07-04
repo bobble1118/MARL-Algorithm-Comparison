@@ -156,11 +156,9 @@ if __name__ == "__main__":
 
         for step in range(max_steps):
             # 各 Agent 根據自己的狀態選擇動作 (epsilon-greedy)
-            action1_index = agent1.choose_action(agent1.state)
-            action2_index = agent2.choose_action(agent2.state)
-            
-            action1 = actions[action1_index]
-            action2 = actions[action2_index]
+            action1 = agent1.choose_action(agent1.state)
+            action2 = agent2.choose_action(agent2.state)
+
             
             # 執行兩 Agent 的動作，更新環境，回傳新的 state, reward, done, fail
             next_state, reward, done, fail = Maze.take_action(action1, action2)
@@ -169,13 +167,13 @@ if __name__ == "__main__":
             total_reward_episode += (reward[0] + reward[1]) / 2.0
             
             # 儲存各自經驗到重放記憶體
-            agent1.store_transition(agent1.state, action1_index, reward[0], next_state[0], done, fail)
-            agent2.store_transition(agent2.state, action2_index, reward[1], next_state[1], done, fail)
+            agent1.store_transition(agent1.state, action1, reward[0], next_state[0], done, fail)
+            agent2.store_transition(agent2.state, action2, reward[1], next_state[1], done, fail)
 
             # 每步進行訓練更新
             if step % 4 == 0:
-                loss1 = agent1.train(episode)
-                loss2 = agent2.train(episode)
+                loss1 = agent1.train()
+                loss2 = agent2.train()
             if loss1 is None: loss1 = 0
             if loss2 is None: loss2 = 0
 
@@ -285,5 +283,4 @@ if __name__ == "__main__":
     #     if done:
     #         print(f"Arrive !!\n")
     #         break
-    
-
+  
