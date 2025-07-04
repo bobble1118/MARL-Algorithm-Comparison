@@ -158,6 +158,7 @@ if __name__ == "__main__":
             # 各 Agent 根據自己的狀態選擇動作 (epsilon-greedy)
             action1 = agent1.choose_action(agent1.state)
             action2 = agent2.choose_action(agent2.state)
+
             
             # 執行兩 Agent 的動作，更新環境，回傳新的 state, reward, done, fail
             next_state, reward, done, fail = Maze.take_action(action1, action2)
@@ -282,4 +283,4 @@ if __name__ == "__main__":
     #     if done:
     #         print(f"Arrive !!\n")
     #         break
-    
+  

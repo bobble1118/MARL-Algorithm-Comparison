@@ -23,6 +23,7 @@ class MazeEnv:
         
         # 定義 Agent 可採取的動作
         self.actions = [0,1,2,3] #0:'forward', 1:'backward', 2:'left', 3:'right'
+
         self.action_size = len(self.actions)
         
         # 加入牆壁 (以 (x, y, w, h) 表示，x,y 為左下角)
