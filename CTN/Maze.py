@@ -23,6 +23,7 @@ class MazeEnv:
         
         # 定義 Agent 可採取的動作
         self.actions = [0,1,2,3] #0:'forward', 1:'backward', 2:'left', 3:'right'
+
         self.action_size = len(self.actions)
         
         # 加入牆壁 (以 (x, y, w, h) 表示，x,y 為左下角)
@@ -36,6 +37,8 @@ class MazeEnv:
         self.goal_zone = (5, 5, 2, 2)
 
         self.step = 0 # robot step times
+        plt.ion()  # 啟用互動模式
+        self.fig, self.ax = plt.subplots(figsize=(8, 8))    
         
     def reset(self):
         """
@@ -173,58 +176,53 @@ class MazeEnv:
         return [final_reward, final_reward], False
 
     def render(self):
-        """
-        使用 matplotlib 繪製環境：
-        - 畫出牆壁、網格
-        - 畫出兩 Agent（分別標記 A1 與 A2）
-        - 畫出物件：以紅線連接兩端，並在端點標示
-        - 終點區域全部填滿紅色
-        """
-        fig, ax = plt.subplots(figsize=(8, 8))
-        
-        # 畫出牆壁
+        self.ax.clear()  
+
+        # 畫牆壁
         for wall in self.walls:
             x, y, w, h = wall
-            ax.add_patch(patches.Rectangle((x, y), w, h, color="black"))
-        
-        # 畫出障礙物標籤
-        obstacles = [
-            (2.5, 1.4),  
-            (1.5, 5.4),  
-            (5.5, 3.4),  
-        ]
+            self.ax.add_patch(patches.Rectangle((x, y), w, h, color="black"))
+
+        # 障礙物標籤
+        obstacles = [(2.5, 1.4), (1.5, 5.4), (5.5, 3.4)]
         for obs in obstacles:
-            ax.text(*obs, "Obstacles", fontsize=10, ha="center", color='white', zorder=2)
-        
-        # 畫出網格
-        ax.set_xlim(0, self.grid_size)
-        ax.set_ylim(0, self.grid_size)
-        ax.set_xticks(range(self.grid_size+1))
-        ax.set_yticks(range(self.grid_size+1))
-        ax.grid(True, which='both', color='gray', linestyle='--', linewidth=0.5)
-        
-        # 畫出 goal zone，完全填滿紅色
+            self.ax.text(*obs, "Obstacles", fontsize=10, ha="center", color='white', zorder=2)
+
+        # 網格與邊界
+        self.ax.set_xlim(0, self.grid_size)
+        self.ax.set_ylim(0, self.grid_size)
+        self.ax.set_xticks(range(self.grid_size+1))
+        self.ax.set_yticks(range(self.grid_size+1))
+        self.ax.grid(True, which='both', color='gray', linestyle='--', linewidth=0.5)
+
+        # Goal zone
         gx, gy, gw, gh = self.goal_zone
-        ax.add_patch(patches.Rectangle((gx, gy), gw, gh, facecolor="red", edgecolor="red", zorder=1))
-        ax.text(gx + gw/2, gy + gh/2, "G", color="white", fontsize=12, ha="center", va="center", zorder=2)
-        
-        # 畫出 Agent1 與 Agent2
-        ax.add_patch(patches.Circle(self.agent1_pos, 0.3, color='green'))
-        ax.add_patch(patches.Circle(self.agent2_pos, 0.3, color='blue'))
-        ax.text(self.agent1_pos[0], self.agent1_pos[1], "A1", ha="center", va="center", color='white', fontsize=12)
-        ax.text(self.agent2_pos[0], self.agent2_pos[1], "A2", ha="center", va="center", color='white', fontsize=12)
-        
-        # 畫出物件：用紅線連接兩端，並在端點畫較小的圓形
+        self.ax.add_patch(patches.Rectangle((gx, gy), gw, gh, facecolor="red", edgecolor="red", zorder=1))
+        self.ax.text(gx + gw/2, gy + gh/2, "G", color="white", fontsize=12, ha="center", va="center", zorder=2)
+
+        # Agents
+        self.ax.add_patch(patches.Circle(self.agent1_pos, 0.3, color='green'))
+        self.ax.add_patch(patches.Circle(self.agent2_pos, 0.3, color='blue'))
+        self.ax.text(*self.agent1_pos, "A1", ha="center", va="center", color='white', fontsize=12)
+        self.ax.text(*self.agent2_pos, "A2", ha="center", va="center", color='white', fontsize=12)
+
+        # 物件連線與端點
         dx = abs(self.agent1_pos[0] - self.agent2_pos[0])
         dy = abs(self.agent1_pos[1] - self.agent2_pos[1])
         if (dx <= 1 and dy <= 1) and not (dx == 0 and dy == 0):
-            ax.add_patch(patches.Circle(self.object_end1, 0.2, color='red'))
-            ax.add_patch(patches.Circle(self.object_end2, 0.2, color='red'))
-        ax.plot([self.object_end1[0], self.object_end2[0]], 
-                [self.object_end1[1], self.object_end2[1]], 'r-', linewidth=4, zorder=1)
-        ax.set_title("Environment")
-        
-        plt.show()
+            self.ax.add_patch(patches.Circle(self.object_end1, 0.2, color='red'))
+            self.ax.add_patch(patches.Circle(self.object_end2, 0.2, color='red'))
+
+        self.ax.plot([self.object_end1[0], self.object_end2[0]], 
+                    [self.object_end1[1], self.object_end2[1]], 'r-', linewidth=4, zorder=1)
+
+        self.ax.set_title("Environment")
+
+        # 觸發即時更新
+        self.fig.canvas.draw()
+        self.fig.canvas.flush_events()
+        plt.pause(0.001)  # 小暫停確保畫面能更新（訓練不中斷）
+
 
 
 
