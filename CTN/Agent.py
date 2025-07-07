@@ -136,6 +136,7 @@ class DDQNAgent:
         next_states = torch.FloatTensor(next_states).to(self.device)
         dones = torch.FloatTensor(dones).to(self.device)
         fails = torch.FloatTensor(fails).to(self.device)
+
         weight = torch.FloatTensor(weight).to(self.device)
 
         # CTN 更新：
