@@ -124,7 +124,8 @@ if __name__ == "__main__":
         ADF_weight=ADF_weight,
         lambda_h=lambda_h,
         lambda_l=lambda_l,
-        clip_value=clip_value
+        clip_value=clip_value,
+        num_episodes=num_episodes,
         )
 
     agent2 = Agent.DDQNAgent(
@@ -140,7 +141,8 @@ if __name__ == "__main__":
         ADF_weight=ADF_weight,
         lambda_h=lambda_h,
         lambda_l=lambda_l,
-        clip_value=clip_value
+        clip_value=clip_value,
+        num_episodes=num_episodes,
         )
     
     # 訓練迴圈
@@ -172,8 +174,8 @@ if __name__ == "__main__":
 
             # 每步進行訓練更新
             if step % 4 == 0:
-                loss1 = agent1.train()
-                loss2 = agent2.train()
+                loss1 = agent1.train(episode, num_episodes)
+                loss2 = agent2.train(episode, num_episodes)
             if loss1 is None: loss1 = 0
             if loss2 is None: loss2 = 0
 

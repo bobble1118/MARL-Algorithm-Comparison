@@ -10,7 +10,7 @@ import ADF
 
 # DDQN Agent
 class DDQNAgent:
-    def __init__(self, state, actions,learning_rate=0.01, gamma=0.9, epsilon_decay= 0.995,
+    def __init__(self, state, actions, learning_rate=0.01, gamma=0.9, epsilon_decay= 0.995,
                 update_target_every = 10, buffer_capacity=100000, batch_size=64, device='cuda',
                 ADF_weight=0.5, lambda_h=0.9, lambda_l=0.1, clip_value = 1.0):
         
@@ -38,9 +38,8 @@ class DDQNAgent:
 
         # Build Cooperative Tendency Network
         self.ctn_net = ctn.CTN(self.state_size, self.action_size, device='cuda',
-                                lambda_h=lambda_h, lambda_l=lambda_l, ).to(self.device)
-        
-        # 將 target 網路初始權重與線上網路同步
+                                lambda_h=lambda_h, lambda_l=lambda_l).to(self.device)
+        self.coldstart = False
         self.update_target_network()
         
         # Epsilon 用於 epsilon-greedy 探索策略
@@ -68,8 +67,6 @@ class DDQNAgent:
             return adf_values.argmax(dim=1).item()
         
     def store_transition(self, state, action, reward, next_state, done, fail = False):
-        state = np.array(state)
-        next_state = np.array(next_state)
         td_error = self.TD_error(state, action, reward, next_state, done)
         transition = (state, action, reward, next_state, done, fail)
         self.replay_buffer.push(transition, td_error)
@@ -96,13 +93,39 @@ class DDQNAgent:
             expected_q_value = reward + self.gamma * next_q_value * (1 - done)
 
         td_error = expected_q_value - q_value
-        return td_error.item()  
-      
-    def train(self):
+        return td_error.item()  # 若你要回傳單一 float 數值
+
+    def preTrainCTN(self):
+        for _ in range(self.buffer_capacity//self.batch_size//4):
+            batch, _, _ = self.replay_buffer.sample(self.batch_size, return_indices=True)
+            states, actions, rewards, next_states, dones, fails = map(np.array, zip(*batch))
+
+            # 將 numpy 陣列轉換成 tensor
+            states = torch.FloatTensor(states).to(self.device)
+            actions = torch.tensor(actions, dtype=torch.int64, device=self.device)
+            rewards = torch.FloatTensor(rewards).to(self.device)
+            next_states = torch.FloatTensor(next_states).to(self.device)
+            dones = torch.FloatTensor(dones).to(self.device)
+            fails = torch.FloatTensor(fails).to(self.device)
+            weight = torch.FloatTensor(weight).to(self.device)
+
+            # CTN 更新：
+            self.ctn_net.train_step(states, actions, fails)
+        self.coldstart = True
+        
+    def train(self, episode, num_episodes):
         # 當記憶體中的經驗不足時，不進行訓練 DDQN
         if len(self.replay_buffer) < ((self.buffer_capacity) / 2):
             return 
         
+        # 冷啟動 CTN 輔助
+        if self.coldstart:
+            self.preTrainCTN()
+            return
+        else:
+            self.ADF_weight = ADF.ADFweightADjust(num_episodes, episode)
+            
+
         batch, weight, indices = self.replay_buffer.sample(self.batch_size, return_indices=True)
         states, actions, rewards, next_states, dones, fails = map(np.array, zip(*batch))
         
@@ -113,7 +136,6 @@ class DDQNAgent:
         next_states = torch.FloatTensor(next_states).to(self.device)
         dones = torch.FloatTensor(dones).to(self.device)
         fails = torch.FloatTensor(fails).to(self.device)
-
         weight = torch.FloatTensor(weight).to(self.device)
 
         # CTN 更新：

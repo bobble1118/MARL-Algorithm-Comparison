@@ -83,11 +83,11 @@ class CTN(nn.Module):
         # 根據 fail 決定 λ 與 K 的值：失敗時 (fail==1) K=0, λ=lambda_l；成功時 K=1, λ=lambda_h
         lambda_val = torch.where(fail.view(-1) == 1, self.lambda_l, self.lambda_h).view(-1, 1).to(self.device)
         K = torch.where(fail.view(-1) == 1,
-                        torch.tensor(0.0, device=self.device, dtype=torch.float32),
+                        torch.tensor(-1.0, device=self.device, dtype=torch.float32),
                         torch.tensor(1.0, device=self.device, dtype=torch.float32)).view(-1, 1)
         
         # 計算目標值：C_target = K + λ * C
-        C_target = K + lambda_val * C
+        C_target = (K*lambda_val + C)/(K + C + 1e-10)
 
         # 使用均方誤差 (MSE) 損失函數 (除以 2 方便梯度計算)
         loss = torch.mean((C_target - C) ** 2) / 2.0 

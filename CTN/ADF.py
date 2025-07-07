@@ -20,6 +20,29 @@ def action_decision_fun(Q_values, C_values, w=0.5):
     adf = w * Q_norm + (1 - w)* C_values
     return adf
 
+def ADFweightADjust(T_total, episode):
+    # --- 超參數 ---
+    T_peak_ratio = 0.025  # 達到峰值的時間佔比
+    w_peak = 0.55         # 權重峰值
+    w_end = 0.45         # 最終殘留權重
+
+    T_peak = T_total * T_peak_ratio
+
+    # --- 在每一步計算當前權重 w_coop ---
+    current_step = episode
+    if current_step < T_peak:
+        # 第一階段：線性上升
+        ADF_weight = (current_step / T_peak) * w_peak
+    else:
+        # 第二階段：線性下降
+        progress_after_peak = (current_step - T_peak) / (T_total - T_peak)
+        ADF_weight = w_peak - progress_after_peak * (w_peak - w_end)
+
+    # 確保權重在合理範圍內
+    ADF_weight = max(w_end, ADF_weight)
+    return ADF_weight
+        
+
 if __name__ == "__main__":
     # 原始資料以 list 表示
     q_list = [0.3, 0.4, 0.1, 0.4]
