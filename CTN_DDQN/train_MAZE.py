@@ -8,6 +8,8 @@ import matplotlib.pyplot as plt
 import matplotlib.pyplot as plt
 import seaborn as sns
 import numpy as np
+import os
+os.environ['KMP_DUPLICATE_LIB_OK']='True'
 
 def smooth_curve(data, weight=0.9):
     smoothed = []
@@ -46,7 +48,7 @@ def plot_result(steps_history, loss_history):
     plt.tight_layout()
 
     # 儲存圖片
-    save_path = TL.get_log_filename(base="training_results_", extension=".png", dir_pos="./CTN/result_figure")
+    save_path = TL.get_log_filename(base="training_results_", extension=".png", dir_pos="./CTN_DDQN/result_figure")
     plt.savefig(save_path, dpi=300)
     print(f"Training results saved as {save_path}")
 
@@ -60,7 +62,7 @@ if __name__ == "__main__":
     print(f"Using {device} device")
 
     # 讀取 YAML 配置檔
-    with open("CTN\\Hyperparameter.yaml", "r", encoding="utf-8") as file:
+    with open("CTN_DDQN\\Hyperparameter.yaml", "r", encoding="utf-8") as file:
         config = yaml.safe_load(file)
 
     # 讀取超參數
@@ -96,11 +98,10 @@ if __name__ == "__main__":
     # 開啟 log 檔案寫入訓練紀錄
     log_filename = TL.get_log_filename()
     log_file = open(log_filename, "w", encoding="utf-8")
-    done_str = ""
     TL.file_write(log_file, parameters_line)
     
     # 建立新 Maze 環境（含牆壁、目標區域、兩 Agent 與物件搬運）
-    Maze = env.MazeEnv()
+    Maze = env.MazeEnv(render_mode = False)
     actions = Maze.actions  # ['forward', 'backward', 'left', 'right']
 
     # 重置環境取得初始狀態 (回傳 [agent1_state, agent2_state])
@@ -125,7 +126,6 @@ if __name__ == "__main__":
         lambda_h=lambda_h,
         lambda_l=lambda_l,
         clip_value=clip_value,
-        num_episodes=num_episodes,
         )
 
     agent2 = Agent.DDQNAgent(
@@ -142,7 +142,6 @@ if __name__ == "__main__":
         lambda_h=lambda_h,
         lambda_l=lambda_l,
         clip_value=clip_value,
-        num_episodes=num_episodes,
         )
     
     # 訓練迴圈
@@ -155,6 +154,7 @@ if __name__ == "__main__":
         total_reward_episode = 0
         episode_loss_sum = 0
         steps_in_episode = 0
+        done_str = ""
 
         for step in range(max_steps):
             # 各 Agent 根據自己的狀態選擇動作 (epsilon-greedy)
@@ -202,43 +202,44 @@ if __name__ == "__main__":
         loss_history.append(episode_loss_avg)
         log_line = (f"Episode {episode+1}: total reward = {total_reward_episode:3.3f}, "
               f"epsilon = {agent1.epsilon:3.3f}, "
-              f"loss_avg = {episode_loss_avg:3.3f}\n") + done_str
-        done_str = ""
+              f"loss_avg = {episode_loss_avg:3.3f}, steps: {steps_in_episode}\n") 
         TL.file_write(log_file, log_line)
+        print(done_str, end="")
 
     # 繪製訓練結果 (Reward 與 Loss)
     plot_result(steps_history, loss_history)
-
-    # 測試已訓練好的 Agent
-    state = Maze.reset()
-    agent1.state = state[0]
-    agent2.state = state[1]
-    done = False
-    print("Start Test Agent...")
-    for step in range(max_steps):
-        action1_index = agent1.choose_action(agent1.state)
-        action2_index = agent2.choose_action(agent2.state)
-        action1 = actions[action1_index]
-        action2 = actions[action2_index]
-        next_state, reward, done, fail = Maze.take_action(action1, action2)
-        agent1.state = next_state[0]
-        agent2.state = next_state[1]
-        log_line = f"Episode {step+1}---> Agent1 :{action1}, Agent2:{action2}\n"
-        TL.file_write(log_file, log_line)
-    
-        if done:
-            log_line = f"Arrive !!\n"
-            TL.file_write(log_file, log_line)
-            break
-        elif fail:
-            log_line = f"Fail !!\n"
-            TL.file_write(log_file, log_line)
-            break
-    
-    # 最後顯示最終環境狀態
-    Maze.render()
-
     log_file.close()
+
+    # # 測試已訓練好的 Agent
+    # state = Maze.reset()
+    # agent1.state = state[0]
+    # agent2.state = state[1]
+    # done = False
+    # print("Start Test Agent...")
+    # for step in range(max_steps):
+    #     action1_index = agent1.choose_action(agent1.state)
+    #     action2_index = agent2.choose_action(agent2.state)
+    #     action1 = actions[action1_index]
+    #     action2 = actions[action2_index]
+    #     next_state, reward, done, fail = Maze.take_action(action1, action2)
+    #     agent1.state = next_state[0]
+    #     agent2.state = next_state[1]
+    #     log_line = f"Episode {step+1}---> Agent1 :{action1}, Agent2:{action2}\n"
+    #     TL.file_write(log_file, log_line)
+    
+    #     if done:
+    #         log_line = f"Arrive !!\n"
+    #         TL.file_write(log_file, log_line)
+    #         break
+    #     elif fail:
+    #         log_line = f"Fail !!\n"
+    #         TL.file_write(log_file, log_line)
+    #         break
+    
+    # # 最後顯示最終環境狀態
+    # Maze.render()
+
+    # log_file.close()
 
     # # 測試已訓練好的 Agent
     # state = Maze.reset()
