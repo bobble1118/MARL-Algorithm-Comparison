@@ -3,7 +3,7 @@ import matplotlib.patches as patches
 import math
 
 class MazeEnv:
-    def __init__(self, agent1_start=[0.5, 0.5], agent2_start=[1.5, 0.5]):
+    def __init__(self, agent1_start=[0.5, 0.5], agent2_start=[1.5, 0.5], render_mode = False):
         """
         初始化環境：
          - 兩個 Agent 起始位置
@@ -37,8 +37,8 @@ class MazeEnv:
         self.goal_zone = (5, 5, 2, 2)
 
         self.step = 0 # robot step times
-        plt.ion()  # 啟用互動模式
-        self.fig, self.ax = plt.subplots(figsize=(8, 8))    
+        self.fig, self.ax = plt.subplots(figsize=(8, 8))  
+        self.render_mode = render_mode  
         
     def reset(self):
         """
@@ -176,6 +176,9 @@ class MazeEnv:
         return [final_reward, final_reward], False
 
     def render(self):
+        if self.render_mode:
+            plt.ion()  # 啟用互動模式
+
         self.ax.clear()  
 
         # 畫牆壁

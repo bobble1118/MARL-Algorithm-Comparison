@@ -1,12 +1,12 @@
 num_episodes: 10000 # 總訓練回合數
-max_steps: 300 # 每回合最多執行步數
-epsilon_decay: 0.998 # 探索機率指數衰減值
-learning_rate: 0.001 # 學習率
-gamma: 0.999 # 折扣率
-buffer_capacity: 80000 # 經驗回放 buffer 大小
-batch_size: 32 # 取樣大小
-update_target_every: 200 # 目標網路同步頻率
+max_steps: 600 # 每回合最多執行步數
+epsilon_decay: 0.999 # 探索機率指數衰減值
+learning_rate: 0.0001 # 學習率
+gamma: 0.99 # 折扣率
+buffer_capacity: 120000 # 經驗回放 buffer 大小
+batch_size: 64 # 取樣大小
+tau: 0.005 # 軟更新參數
 ADF_weight: 0.5 # ADF 決策權重值
-lambda_h: 0.9  # 合作損失權重-高
-lambda_l: 0.1  # 合作損失權重-低
+lambda_h: 0.9  # 合作損失權重-不失敗
+lambda_l: 0.2  # 合作損失權重-失敗
 clip_value: 1.0 # 梯度剪裁比例

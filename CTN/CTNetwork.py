@@ -87,9 +87,10 @@ class CTN(nn.Module):
                         torch.tensor(1.0, device=self.device, dtype=torch.float32)).view(-1, 1)
         
         # 計算目標值：C_target = K + λ * C
-        C_target = (K*lambda_val + C)/(K + C + 1e-10)
-
-        # 使用均方誤差 (MSE) 損失函數 (除以 2 方便梯度計算)
+        # C_target = (K*lambda_val + C*(1-lambda_val))/(2)
+        C_target = C + lambda_val * K *((1-K)*C/2 + (1 + K)/2*(1-C))
+        
+        # 使用均方誤差 (MSE) 損失函數
         loss = torch.mean((C_target - C) ** 2) / 2.0 
 
         # 反向傳播與參數更新
@@ -117,7 +118,7 @@ if __name__ == '__main__':
         # 隨機產生 0 到 3 的動作索引
         action_index = torch.randint(0, action_dim, (batch_size,)).to(device='cuda')
         # 隨機設定合作失敗與否， (0 表示成功，1 表示失敗)
-        fails = torch.randint(0, 2, (batch_size,)).to(device='cuda').to(device='cuda')
+        fails = torch.ones((batch_size)).to(device='cuda').to(device='cuda')
 
         loss = model.train_step(states=states, action_index=action_index, fail=fails)
 

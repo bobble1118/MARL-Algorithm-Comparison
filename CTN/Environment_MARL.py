@@ -140,6 +140,10 @@ class MazeEnv:
             new_agent2 = orig_agent2.copy()
             fail = True
 
+        # 檢查 agnet 碰撞
+        if orig_agent1 == new_agent2 and orig_agent2 == new_agent1:
+            fail = True
+
         # 更新 Agent 位置
         self.agent1_pos = new_agent1
         self.agent2_pos = new_agent2

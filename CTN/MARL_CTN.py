@@ -1,13 +1,20 @@
 import torch
 import matplotlib.pyplot as plt
+<<<<<<< Updated upstream:CTN/MARL_CTN.py
 import Environment_MARL as env
 import Agent
+=======
+import Maze_20 as env
+from Agent import AgentsManager
+>>>>>>> Stashed changes:DDQN/train_MAZE.py
 import Trainging_Log as TL
 import yaml
 import matplotlib.pyplot as plt
 import matplotlib.pyplot as plt
 import seaborn as sns
 import numpy as np
+import os 
+os.environ['KMP_DUPLICATE_LIB_OK'] = 'True'
 
 def smooth_curve(data, weight=0.9):
     smoothed = []
@@ -46,7 +53,7 @@ def plot_result(steps_history, loss_history):
     plt.tight_layout()
 
     # 儲存圖片
-    save_path = TL.get_log_filename(base="training_results_", extension=".png", dir_pos="./CTN/result_figure")
+    save_path = TL.get_log_filename(base="training_results_", extension=".png", dir_pos="./DDQN/result_figure")
     plt.savefig(save_path, dpi=300)
     print(f"Training results saved as {save_path}")
 
@@ -60,7 +67,7 @@ if __name__ == "__main__":
     print(f"Using {device} device")
 
     # 讀取 YAML 配置檔
-    with open("CTN\\Hyperparameter.yaml", "r", encoding="utf-8") as file:
+    with open("DDQN\\Hyperparameter.yaml", "r", encoding="utf-8") as file:
         config = yaml.safe_load(file)
 
     # 讀取超參數
@@ -71,6 +78,7 @@ if __name__ == "__main__":
     gamma               = config["gamma"]
     buffer_capacity     = config["buffer_capacity"]
     batch_size          = config["batch_size"]
+<<<<<<< Updated upstream:CTN/MARL_CTN.py
     update_target_every = config["update_target_every"]
     ADF_weight          = config["ADF_weight"]
     lambda_h            = config["lambda_h"]
@@ -93,11 +101,17 @@ if __name__ == "__main__":
     f"clip_value: {clip_value}\n\n"
     )
 
+=======
+    tau                 = config["tau"]
+    clip_value          = config["clip_value"]
+
+>>>>>>> Stashed changes:DDQN/train_MAZE.py
     # 開啟 log 檔案寫入訓練紀錄
     log_filename = TL.get_log_filename()
     log_file = open(log_filename, "w", encoding="utf-8")
     done_str = ""
-    TL.file_write(log_file, parameters_line)
+    TL.file_write(log_file, "DDQN-Training Carrying-Stick-15 Task-1\n\n")
+    TL.file_write(log_file, yaml.dump(config))
     
     # 建立新 Maze 環境（含牆壁、目標區域、兩 Agent 與物件搬運）
     Maze = env.MazeEnv()
@@ -111,16 +125,17 @@ if __name__ == "__main__":
     loss_history = []
 
     # 建立兩個 DDQN 智能體，各自管理自己的狀態與重放記憶體
-    agent1 = Agent.DDQNAgent(
-        state=agent1_state,
+    agents_manager = AgentsManager(
+        num_agents=2,
+        state_size=2,  
         actions=actions,
         learning_rate=learning_rate,
         gamma=gamma,
-        epsilon_decay=epsilon_decay,
-        update_target_every=update_target_every,
+        tau=tau,
         buffer_capacity=buffer_capacity,
         batch_size=batch_size,
         device=device,
+<<<<<<< Updated upstream:CTN/MARL_CTN.py
         ADF_weight=ADF_weight,
         lambda_h=lambda_h,
         lambda_l=lambda_l,
@@ -142,17 +157,22 @@ if __name__ == "__main__":
         lambda_l=lambda_l,
         clip_value=clip_value
         )
+=======
+        clip_value=clip_value,
+    )
+    epsilon = 1.0
+    epsilon_min = 0.0001
+
+>>>>>>> Stashed changes:DDQN/train_MAZE.py
     
     # 訓練迴圈
     for episode in range(num_episodes):
-        # 重置環境，取得 [agent1_state, agent2_state]
-        state = Maze.reset()
-        agent1.state = state[0]
-        agent2.state = state[1]
-        
+        obs = Maze.reset()
+
         total_reward_episode = 0
         episode_loss_sum = 0
         steps_in_episode = 0
+<<<<<<< Updated upstream:CTN/MARL_CTN.py
         prev_reward = [-0.1, -0.1]
 
         for step in range(max_steps):
@@ -179,67 +199,45 @@ if __name__ == "__main__":
                 loss2 = agent2.train(episode)
             if loss1 is None: loss1 = 0
             if loss2 is None: loss2 = 0
+=======
+        done_str = ""
 
-            avg_loss = (loss1 + loss2) / 2.0
-            episode_loss_sum += avg_loss
-                       
-            # 更新 Agent 狀態
-            agent1.state = next_state[0]
-            agent2.state = next_state[1]
-            
+        for step in range(max_steps):
+            actions_index = agents_manager.select_actions(obs, epsilon)
+            next_obs, rewards, done, fail = Maze.take_action(*actions_index)
+            total_reward_episode += np.mean(rewards)
+
+            agents_manager.store_transitions(obs, actions_index, rewards, next_obs, done, fail)
+
+            if step % 4 == 0:
+                loss = agents_manager.update()
+            else:
+                loss = 0
+>>>>>>> Stashed changes:DDQN/train_MAZE.py
+
+            episode_loss_sum += np.mean(loss)
+            obs = next_obs
             steps_in_episode += 1
             if done:
                 done_str = (f"---------Episode {episode+1} done in {step+1} steps----------\n")
                 break
 
-        # 更新 epsilon，逐漸降低探索率
-        if agent1.epsilon > agent1.epsilon_min:
-            agent1.epsilon *= agent1.epsilon_decay
-            agent2.epsilon *= agent2.epsilon_decay
-        
+        if epsilon > epsilon_min:
+            epsilon*=epsilon_decay
+
         episode_loss_avg = episode_loss_sum / steps_in_episode
-        
         steps_history.append(steps_in_episode)
         loss_history.append(episode_loss_avg)
+
         log_line = (f"Episode {episode+1}: total reward = {total_reward_episode:3.3f}, "
-              f"epsilon = {agent1.epsilon:3.3f}, "
-              f"loss_avg = {episode_loss_avg:3.3f}\n") + done_str
-        done_str = ""
+                    f"epsilon = {epsilon:3.3f}, "
+                    f"loss_avg = {episode_loss_avg:3.3f}, steps: {steps_in_episode}\n")
         TL.file_write(log_file, log_line)
+        print(done_str, end="")
 
-    # 繪製訓練結果 (Reward 與 Loss)
     plot_result(steps_history, loss_history)
-
-    # 測試已訓練好的 Agent
-    state = Maze.reset()
-    agent1.state = state[0]
-    agent2.state = state[1]
-    done = False
-    print("Start Test Agent...")
-    for step in range(max_steps):
-        action1_index = agent1.choose_action(agent1.state)
-        action2_index = agent2.choose_action(agent2.state)
-        action1 = actions[action1_index]
-        action2 = actions[action2_index]
-        next_state, reward, done, fail = Maze.take_action(action1, action2)
-        agent1.state = next_state[0]
-        agent2.state = next_state[1]
-        log_line = f"Episode {step+1}---> Agent1 :{action1}, Agent2:{action2}\n"
-        TL.file_write(log_file, log_line)
-    
-        if done:
-            log_line = f"Arrive !!\n"
-            TL.file_write(log_file, log_line)
-            break
-        elif fail:
-            log_line = f"Fail !!\n"
-            TL.file_write(log_file, log_line)
-            break
-    
-    # 最後顯示最終環境狀態
-    Maze.render()
-
     log_file.close()
+<<<<<<< Updated upstream:CTN/MARL_CTN.py
 
     # # 測試已訓練好的 Agent
     # state = Maze.reset()
@@ -288,3 +286,5 @@ if __name__ == "__main__":
     #         break
     
 
+=======
+>>>>>>> Stashed changes:DDQN/train_MAZE.py
