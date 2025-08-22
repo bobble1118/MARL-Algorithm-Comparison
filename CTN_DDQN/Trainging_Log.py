@@ -1,7 +1,7 @@
 import os
 import datetime
 
-def get_log_filename(base="log_", extension=".txt", dir_pos="./CTN/log"):
+def get_log_filename(base="log_", extension=".txt", dir_pos="./CTN_DDQN/log"):
     """
     按照時間戳附加檔案名稱。
     """ 

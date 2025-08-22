@@ -70,10 +70,10 @@ if __name__ == "__main__":
     log_filename = TL.get_log_filename()
     log_file = open(log_filename, "w", encoding="utf-8")
 
-    TL.file_write(log_file, "new-CTN-DDQN Training Prey–Predator test\n")
+    TL.file_write(log_file, "new-CTN-DDQN Training Prey–Predator fixed-Task-6\n")
     TL.file_write(log_file, yaml.dump(config))
 
-    env_instance = env.PreyPredatorEnv(render_mode=True, prey_mode="fixed")
+    env_instance = env.PreyPredatorEnv(render_mode=False, prey_mode="fixed")
     actions = env_instance.actions
     obs = env_instance.reset()
 
@@ -128,8 +128,6 @@ if __name__ == "__main__":
             if done:
                 done_str = f"---------Episode {episode+1} done in {step+1} steps----------\n"
                 break
-            if episode % 1000 == 0:
-                env_instance.render()
 
         if epsilon > epsilon_min:
             epsilon *= epsilon_decay

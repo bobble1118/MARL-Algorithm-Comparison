@@ -38,7 +38,7 @@ class MazeEnv:
 
         self.step = 0 # robot step times
         self.fig, self.ax = plt.subplots(figsize=(8, 8))  
-        self.render_mode = render_mode  
+        self.render_moode = render_mode  
         
     def reset(self):
         """
@@ -138,6 +138,10 @@ class MazeEnv:
             # 搬運失敗：該 Agent 保持原位置
             new_agent1 = orig_agent1.copy()
             new_agent2 = orig_agent2.copy()
+            fail = True
+
+        # 檢查 agnet 碰撞
+        if orig_agent1 == new_agent2 and orig_agent2 == new_agent1:
             fail = True
 
         # 更新 Agent 位置

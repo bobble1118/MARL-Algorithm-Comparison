@@ -140,7 +140,7 @@ class PreyPredatorEnv:
         plt.pause(0.001)
 
 # ------------------------------
-# 測試程式（可直接跑）
+# 測試程式
 if __name__ == "__main__":
     import os
     os.environ['KMP_DUPLICATE_LIB_OK'] = 'True'

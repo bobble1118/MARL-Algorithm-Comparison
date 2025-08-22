@@ -13,12 +13,9 @@ class MazeEnv:
         self.action_size = len(self.actions)
 
         self.walls = [
-            (3, 3, 1, 4),
             (7, 0, 1, 7),
             (12, 5, 1, 5),
             (0, 10, 5, 1),
-            (6, 6, 3, 1),
-            (10, 12, 4, 1)
         ]
 
         self.goal_zone = (13, 13, 2, 2)

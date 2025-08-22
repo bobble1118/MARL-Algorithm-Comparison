@@ -10,10 +10,8 @@ class QNetwork(nn.Module):
             nn.ReLU(),
             nn.Linear(128, 128),
             nn.ReLU(),
-            nn.Dropout(p=0.2),
             nn.Linear(128, 128),
             nn.ReLU(),
-            nn.Dropout(p=0.2),
             nn.Linear(128, 64),
             nn.ReLU(),
             nn.Linear(64, action_size)

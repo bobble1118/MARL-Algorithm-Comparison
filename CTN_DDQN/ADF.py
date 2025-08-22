@@ -24,7 +24,7 @@ def ADFweightADjust(T_total, episode):
     # --- 超參數 ---
     T_peak_ratio = 0.15  # 達到峰值的時間佔比
     w_peak = 0.55         # 權重峰值
-    w_end = 0.45        # 最終殘留權重
+    w_end = 0.45         # 最終殘留權重
 
     T_peak = T_total * T_peak_ratio
 

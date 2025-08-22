@@ -88,9 +88,9 @@ class CTN(nn.Module):
         
         # 計算目標值：C_target = K + λ * C
         # C_target = (K*lambda_val + C*(1-lambda_val))/(2)
-        C_target = C + lambda_val * K *((1-K)*C/2 + (1 + K)/2*(1-C))
+        C_target = C + lambda_val * K *((1 - K)*C / 2 + (1 + K) / 2*(1-C))
         
-        # 使用均方誤差 (MSE) 損失函數
+        # 使用均方誤差 (MSE) 損失函數 (除以 2 方便梯度計算)
         loss = torch.mean((C_target - C) ** 2) / 2.0 
 
         # 反向傳播與參數更新
