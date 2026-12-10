@@ -1,5 +1,4 @@
-__pycache__
-log
+__pycache__/
+*.py[cod]
 *.png
-action_figure
-result_figure
+/results/
