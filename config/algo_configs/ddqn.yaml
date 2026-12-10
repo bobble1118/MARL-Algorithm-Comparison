@@ -1,0 +1,9 @@
+num_episodes: 5000 # 總訓練回合數
+max_steps: 3000 # 每回合最多執行步數
+epsilon_decay: 0.999 # 探索機率指數衰減值
+gamma: 0.99 # 折扣率
+learning_rate: 0.0001 # 學習率
+buffer_capacity: 320000 # 經驗回放 buffer 大小
+batch_size: 64 # 取樣大小
+tau: 0.001 # 軟更新率
+clip_value: 1.0 # 梯度剪裁比例
